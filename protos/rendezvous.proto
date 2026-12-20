@@ -7,6 +7,10 @@ message RegisterPeer {
   // fqdesk-api 准入令牌（docs/SERVER-SYNC.md §3.1）：客户端 access_token JWT。
   // 服务端 FQDESK_AUTH_MODE=token 时空值/无效一律拒绝注册；off 模式忽略本字段。
   string api_token = 3;
+  // SSH 第二凭据（§3.6，feature2）：ssh_pubkey=OpenSSH 公钥文本（ssh-ed25519 ...）；
+  // ssh_proof="<unix分钟数>:<base64(ed25519签名)>"，签名内容 = server_key‖0x00‖id‖0x00‖公钥文本‖ts(i64 BE)。
+  string ssh_pubkey = 4;
+  string ssh_proof = 5;
 }
 
 enum ConnType {
@@ -104,6 +108,9 @@ message RegisterPk {
   // fqdesk-api 准入令牌（SERVER-SYNC §3.1）：token 模式下必填，
   // 与 RegisterPeer.api_token 同源（客户端 access_token JWT）。
   string api_token = 6;
+  // SSH 第二凭据（§3.6，feature2）：同 RegisterPeer.ssh_pubkey/ssh_proof。
+  string ssh_pubkey = 7;
+  string ssh_proof = 8;
 }
 
 message RegisterPkResponse {
@@ -162,6 +169,9 @@ message RequestRelay {
   ControlPermissions control_permissions = 9;
   ControlledContext controlled_context = 10;
   string switch_code = 11;
+  // SSH 第二凭据（§3.6，feature2）：同 RegisterPeer.ssh_pubkey/ssh_proof。
+  string ssh_pubkey = 12;
+  string ssh_proof = 13;
 }
 
 message RelayResponse {
