@@ -4,6 +4,9 @@ package hbb;
 message RegisterPeer {
   string id = 1;
   int32 serial = 2;
+  // fqdesk-api 准入令牌（docs/SERVER-SYNC.md §3.1）：客户端 access_token JWT。
+  // 服务端 FQDESK_AUTH_MODE=token 时空值/无效一律拒绝注册；off 模式忽略本字段。
+  string api_token = 3;
 }
 
 enum ConnType {
