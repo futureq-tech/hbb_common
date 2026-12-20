@@ -101,6 +101,9 @@ message RegisterPk {
   bytes pk = 3;
   string old_id = 4;
   bool no_register_device = 5;
+  // fqdesk-api 准入令牌（SERVER-SYNC §3.1）：token 模式下必填，
+  // 与 RegisterPeer.api_token 同源（客户端 access_token JWT）。
+  string api_token = 6;
 }
 
 message RegisterPkResponse {
@@ -113,6 +116,8 @@ message RegisterPkResponse {
     NOT_SUPPORT = 6;
     SERVER_ERROR = 7;
     NOT_DEPLOYED = 8;
+    // fqdesk-api 准入失败（SERVER-SYNC §3.1，2026-12-21 新增）
+    AUTH_REQUIRED = 9;
   }
   Result result = 1;
   int32 keep_alive = 2;
