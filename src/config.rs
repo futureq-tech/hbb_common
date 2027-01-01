@@ -1514,6 +1514,33 @@ impl Config {
         (config.password.clone(), config.salt.clone())
     }
 
+    /// Read-only helper for UI display: the clear-text permanent password when
+    /// the stored form still holds it (legacy clear-text storage), `None` when
+    /// it cannot be recovered (current storage is a one-way hash) or when no
+    /// local password is set. Never has side effects (no salt generation).
+    pub fn get_local_permanent_password_plaintext() -> Option<String> {
+        let (storage, _) = Self::get_local_permanent_password_storage_and_salt();
+        if storage.is_empty() {
+            return None;
+        }
+        // Hashed forms (bare or encrypted) are one-way, only legacy clear text
+        // storage can be shown back to the user.
+        if decode_permanent_password_h1_from_storage(&storage).is_some()
+            || decode_permanent_password_h1_from_hashed_storage(&storage).is_some()
+        {
+            return None;
+        }
+        if storage.starts_with(permanent_password::PERMANENT_PASSWORD_ENC_VERSION) {
+            // Encrypted legacy storage: recover the clear text it wraps.
+            let (inner, decrypted, _) = decrypt_permanent_password_str_or_original(&storage);
+            if !decrypted {
+                return None;
+            }
+            return Some(inner);
+        }
+        Some(storage)
+    }
+
     /// Persist permanent password storage and salt from service->user config sync.
     pub fn set_permanent_password_storage_for_sync(
         storage: &str,
